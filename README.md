@@ -1,8 +1,6 @@
 ﻿# Registro de Ventas en Solana · Proyecto final Advanced
 
-> ✏️ Rellena todo lo que aparece como `TODO` antes de entregar.
-
-- **Participante:** TODO tu nombre
+- **Participante:** Rubi Reyes Hernandez
 - **Ruta:** Solana Engineering Track · Advanced (WayLearn)
 - **Repositorio:** https://github.com/ruuux08/registro-ventas-solana
 - **Red:** Devnet
@@ -84,31 +82,52 @@ Para conectar otro despliegue: `npm run configurar:idl -- ./idl-nuevo.json --pro
 
 ### Playground (`programa/tests/registro.test.ts`)
 
-TODO: pega la salida del botón **Test** o una captura en `evidencias/`.
+**9 passing** en Devnet contra el programa desplegado. Las transacciones (todas `finalized`, sin error):
+
+| Prueba | Resultado | Transacción |
+| --- | --- | --- |
+| Crear registro | ✅ | [4ridpq…xCyp](https://explorer.solana.com/tx/4ridpqhzLUyajXrE1vGZKxV1PEYwCjGTpQSNNdcPc5TasHG2WSeHCViWYku79q3W9bu6cREuJVB5WhKGC8mxPCyp?cluster=devnet) |
+| Crear cliente con nombre vacío (mejora) | ✅ Rechazado: `NombreVacio` | — (rechazada en simulación) |
+| Crear cliente `"  Ana  "` → guarda `"Ana"` (mejora) | ✅ | [3aLfQQ…1rM5](https://explorer.solana.com/tx/3aLfQQUQukKiPmqsRXBmvJ2GFP9FHca9j3GrrBBtoLnELqNB4XknKjJ2LMos1Ci18475C4Bq2cuggSwmD1ZA1rM5?cluster=devnet) |
+| Renombrar cliente a `"Ana Lopez"` (mejora) | ✅ | [4cMwmm…UUNT](https://explorer.solana.com/tx/4cMwmmu37eMmKH7qnhUxzkXBojNNgcxSyEcVKkcHtXBmTd8oK6d69fXTRBELcYciRMf4B1Xcc9JSTkLKQKrRUUNT?cluster=devnet) |
+| Renombrar con más de 30 bytes (mejora) | ✅ Rechazado: `NombreLargo` | — (rechazada en simulación) |
+| Registrar venta | ✅ | [5YtPNN…sxv](https://explorer.solana.com/tx/5YtPNNv2WATssjfnNbf7rvHdU1LeF5znio8UVDDuZcnRJTikyny1rSxopYHBGeng8JG6x4fRnG1SXY4WeDkU9sxv?cluster=devnet) |
+| Eliminar cliente con ventas (día 5) | ✅ Rechazado: `VentasActivas` | — (rechazada en simulación) |
+| Devolver venta | ✅ | [5sQMaR…54t2](https://explorer.solana.com/tx/5sQMaRuLVf741tUrLYwaNFAhm273QM4Cv4pSTU8NPu4rTqbw4yS1sGdPoubiDY61nan11Xwwb4tTTa5bJrvi54t2?cluster=devnet) |
+| Eliminar cliente sin ventas (día 5) | ✅ Cuenta cerrada | [5QNHRK…dKv](https://explorer.solana.com/tx/5QNHRKWdk8XVYaxSoSLL9xF9FkZHvZNtjjhetsHnrTw1QnLyMbYQ7PqNVmEAChDEq7tNVrnwevH5dSiPJrqCUdKv?cluster=devnet) |
+
+![Pruebas en Playground](evidencias/02-tests-playground.jpg)
 
 ### Manuales en Devnet desde el frontend
 
+App local (`npm run dev`) conectada a Devnet, firmando con Phantom (`F8C7A3…cdw8`), negocio `Cafe WayLearn D1`. Segunda ronda con el cliente #2 (el #1 se usó en una primera pasada y se eliminó; los ids no se reutilizan).
+
 | Prueba | Resultado esperado | Resultado | Transacción |
 | --- | --- | --- | --- |
-| Crear negocio | Registro creado | TODO | [tx](TODO) |
-| Crear cliente | Cliente registrado | TODO | [tx](TODO) |
-| Registrar venta | Venta guardada | TODO | [tx](TODO) |
-| Consultar registro | Datos visibles | TODO | — (lectura) |
-| Modificar importe | Venta actualizada | TODO | [tx](TODO) |
-| Eliminar cliente con ventas | Rechazada: `VentasActivas` | TODO | [tx fallida](TODO) |
-| Devolver venta | Venta eliminada | TODO | [tx](TODO) |
-| Eliminar cliente sin ventas | Cliente eliminado | TODO | [tx](TODO) |
-| Renombrar cliente (mejora) | Nombre actualizado | TODO | [tx](TODO) |
-| Crear cliente con nombre vacío (mejora) | Rechazado | TODO | — |
+| Crear negocio | Registro creado | ✅ | [3FWnYd…zz4A](https://explorer.solana.com/tx/3FWnYd2LDaikFzS5og87fLYq3Pvwbnwebgh4PaNYE2davT5THXYnjukPfgRiFjvFsLHBQJsrzh26aqjimsmPzz4A?cluster=devnet) |
+| Crear cliente | Cliente #2 registrado | ✅ | [4U4Tzp…S5yq](https://explorer.solana.com/tx/4U4Tzpv6Pr5ZRn2M7tKb8N9NhwtJLuoSbW6aLoUhBGRDDDSWbPfZByPXttQbnENskebuF1wptjJiUmLweHE2S5yq?cluster=devnet) |
+| Registrar venta | Venta guardada | ✅ | [4THkcu…v221](https://explorer.solana.com/tx/4THkcuBeCPkstNzRcJ4gCpTS4E9tCxfAfEGkWyPEe1ut5L5rCrTWJNHPxsUJUaB36PJkXvuDsKu3R8DGqsk1v221?cluster=devnet) |
+| Consultar registro | Datos visibles | ✅ (ver captura) | — (lectura sin firma) |
+| Modificar importe | 50 → 75 | ✅ | [2X5N5W…DH81q](https://explorer.solana.com/tx/2X5N5WVc6J8wNdLQ6zTj79BkzeBQzAhbZynj1163osYXy8froiSCbwsFT6JxmVmThz6F7gPaZ6tJWmuxCggDH81q?cluster=devnet) |
+| Renombrar cliente (mejora) | Ana → Ana Lopez | ✅ | [4ujY1s…MQF4B](https://explorer.solana.com/tx/4ujY1sMecNW9FYmiAguKKbY1uD2MWcZLm2j4apqEk79VXn8oij7V7gKo2VWYpvMCjJo4Yxtd8hZgE8MxnTmMQF4B?cluster=devnet) |
+| Eliminar cliente con ventas | Rechazada: `VentasActivas` | ✅ Rechazada en la simulación; no llega a la red | — (ver prueba de Playground) |
+| Devolver venta | Venta eliminada | ✅ | [2X1uXU…JHqKY](https://explorer.solana.com/tx/2X1uXUHexMVfFT8bQc6t64TwnxGjRa521kik8SNZBDYW9QWWriRkQEyxUx3vCsJ42PuStLuHkAQE5JgVU4TJHqKY?cluster=devnet) |
+| Eliminar cliente sin ventas | Cliente eliminado, cuenta cerrada | ✅ | [L4eE4g…JF9Q](https://explorer.solana.com/tx/L4eE4gi1Lwameqe9ZjNVA9X7u7XZ5SPuisXCzVDhv4RnGQhNKMGYmEsdzq2V5tpCGzWiTHBEZH3fASKmiq5JF9Q?cluster=devnet) |
+| Crear cliente con nombre vacío (mejora) | Rechazado | ✅ La UI lo bloquea antes de firmar; el programa también (`NombreVacio`, prueba de Playground) | — |
+
+También se comprobó: conexión de la wallet, solicitud de firma, confirmación en la red y actualización automática de la lista tras cada operación.
 
 ## Capturas
 
-TODO: guarda las capturas en `evidencias/` y enlázalas aquí, por ejemplo:
+### Despliegue en Devnet
 
-```md
-![Despliegue en Playground](evidencias/01-deploy.png)
-![App con el registro](evidencias/02-app.png)
-```
+![Despliegue en Playground](evidencias/01-deploy.jpg)
+
+### App conectada a Devnet
+
+Cliente #2 renombrado a "Ana Lopez", con su venta corregida a 75:
+
+![App con el registro](evidencias/03-app.png)
 
 ## Créditos
 

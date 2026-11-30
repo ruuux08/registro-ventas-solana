@@ -47,9 +47,9 @@ describe("Registro de ventas: baja de cliente y renombrar cliente", () => {
     const tx = await pg.program.methods
       .crearRegistro(negocio)
       .accounts({ owner, registro, systemProgram: web3.SystemProgram.programId })
-      .rpc();
+      .rpc({ commitment: "confirmed" });
     console.log("crear_registro:", tx);
-    const cuenta = await pg.program.account.registro.fetch(registro);
+    const cuenta = await pg.program.account.registro.fetch(registro, "confirmed");
     assert.equal(cuenta.nombreNegocio, negocio);
   });
 
@@ -58,7 +58,7 @@ describe("Registro de ventas: baja de cliente y renombrar cliente", () => {
       pg.program.methods
         .crearCliente("   ")
         .accounts({ owner, registro, cliente: cliente1, systemProgram: web3.SystemProgram.programId })
-        .rpc(),
+        .rpc({ commitment: "confirmed" }),
       "NombreVacio"
     );
   });
@@ -67,9 +67,9 @@ describe("Registro de ventas: baja de cliente y renombrar cliente", () => {
     const tx = await pg.program.methods
       .crearCliente("  Ana  ")
       .accounts({ owner, registro, cliente: cliente1, systemProgram: web3.SystemProgram.programId })
-      .rpc();
+      .rpc({ commitment: "confirmed" });
     console.log("crear_cliente:", tx);
-    const cuenta = await pg.program.account.cliente.fetch(cliente1);
+    const cuenta = await pg.program.account.cliente.fetch(cliente1, "confirmed");
     assert.equal(cuenta.nombre, "Ana");
     assert.equal(cuenta.idCliente, 1);
   });
@@ -78,9 +78,9 @@ describe("Registro de ventas: baja de cliente y renombrar cliente", () => {
     const tx = await pg.program.methods
       .renombrarCliente(1, "Ana Lopez")
       .accounts({ owner, registro, cliente: cliente1 })
-      .rpc();
+      .rpc({ commitment: "confirmed" });
     console.log("renombrar_cliente:", tx);
-    const cuenta = await pg.program.account.cliente.fetch(cliente1);
+    const cuenta = await pg.program.account.cliente.fetch(cliente1, "confirmed");
     assert.equal(cuenta.nombre, "Ana Lopez");
   });
 
@@ -89,7 +89,7 @@ describe("Registro de ventas: baja de cliente y renombrar cliente", () => {
       pg.program.methods
         .renombrarCliente(1, "X".repeat(31))
         .accounts({ owner, registro, cliente: cliente1 })
-        .rpc(),
+        .rpc({ commitment: "confirmed" }),
       "NombreLargo"
     );
   });
@@ -98,9 +98,9 @@ describe("Registro de ventas: baja de cliente y renombrar cliente", () => {
     const tx = await pg.program.methods
       .registrarVenta(1, "CAF01", "Cafe americano", 50)
       .accounts({ owner, registro, cliente: cliente1, venta, systemProgram: web3.SystemProgram.programId })
-      .rpc();
+      .rpc({ commitment: "confirmed" });
     console.log("registrar_venta:", tx);
-    const cuenta = await pg.program.account.cliente.fetch(cliente1);
+    const cuenta = await pg.program.account.cliente.fetch(cliente1, "confirmed");
     assert.equal(cuenta.compras, 1);
   });
 
@@ -109,7 +109,7 @@ describe("Registro de ventas: baja de cliente y renombrar cliente", () => {
       pg.program.methods
         .eliminarCliente(1)
         .accounts({ owner, registro, cliente: cliente1 })
-        .rpc(),
+        .rpc({ commitment: "confirmed" }),
       "VentasActivas"
     );
   });
@@ -118,9 +118,9 @@ describe("Registro de ventas: baja de cliente y renombrar cliente", () => {
     const tx = await pg.program.methods
       .hacerDevolucion(1, "CAF01")
       .accounts({ owner, registro, cliente: cliente1, venta })
-      .rpc();
+      .rpc({ commitment: "confirmed" });
     console.log("hacer_devolucion:", tx);
-    const cuenta = await pg.program.account.cliente.fetch(cliente1);
+    const cuenta = await pg.program.account.cliente.fetch(cliente1, "confirmed");
     assert.equal(cuenta.compras, 0);
   });
 
@@ -128,11 +128,11 @@ describe("Registro de ventas: baja de cliente y renombrar cliente", () => {
     const tx = await pg.program.methods
       .eliminarCliente(1)
       .accounts({ owner, registro, cliente: cliente1 })
-      .rpc();
+      .rpc({ commitment: "confirmed" });
     console.log("eliminar_cliente:", tx);
-    const cuenta = await pg.program.account.cliente.fetchNullable(cliente1);
+    const cuenta = await pg.program.account.cliente.fetchNullable(cliente1, "confirmed");
     assert.equal(cuenta, null);
-    const reg = await pg.program.account.registro.fetch(registro);
+    const reg = await pg.program.account.registro.fetch(registro, "confirmed");
     assert.equal(reg.clientes.length, 0);
     assert.equal(reg.idCounter, 1); // El id no se reutiliza
   });
